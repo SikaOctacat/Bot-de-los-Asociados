@@ -1,5 +1,12 @@
 from funciones import *
-from random import shuffle
+from random import shuffle, random
+
+def crearDict(lista,iteraciones):
+    diccionario = {}
+    for x in range(1,iteraciones+1):
+        diccionario[int((x/division)*100)] = sorted(lista[x-1],key=lambda x: random())
+
+    return diccionario
 
 mensajesSubidaNivel = [
 [
@@ -51,19 +58,14 @@ mensajesSubidaNivel = [
 
 excepciones = {}
 
-diccionarioSubidaNivel = {}
-divisiones = len(mensajesSubidaNivel)
-fraccion = 100//divisiones
+
+division = len(mensajesSubidaNivel)
+fraccion = 100//division
+diccionarioSubidaNivel = crearDict(mensajesSubidaNivel,division)
+
 
 async def niveles(message: discord.Message):
-    global mensajesSubidaNivel
-
-    #Esto genera el diccionario con valores aleatorios para despues
-    for x in range(1,divisiones+1):
-        direccion = int((x/divisiones)*100)
-        diccionarioSubidaNivel[direccion] = mensajesSubidaNivel[x-1].copy()
-
-        shuffle(diccionarioSubidaNivel[direccion])
+    global diccionarioSubidaNivel
 
     if message.author.bot and message.author != bot.user:
         return
@@ -76,9 +78,25 @@ async def niveles(message: discord.Message):
                             {"$setOnInsert": crearUsuario(message.author.name)},
                             upsert=True
                             )
+
+    #Limita el xp por mensaje
+    xpGanado = len(message.content)
+    base = 140
+    residuo = xpGanado - base
+
+    if residuo > 0:
+        xpGanado = base
+        potencia = 1
+        while residuo > 0:
+            ganancia = round(base/(2**potencia))
+            if ganancia <= 0:
+                break
+            xpGanado += ganancia
+            potencia += 1
+            residuo -= base
     
     usuarios_info.update_one(criterio,
-                            {"$inc":{"estadisticas.xp":len(message.content)}})
+                            {"$inc":{"estadisticas.xp":xpGanado}})
     
     usuarios_info.update_one(criterio,
                             {"$inc":{"estadisticas.mensajes":1}})
