@@ -87,16 +87,15 @@ async def niveles(message: discord.Message):
     if residuo > 0:
         xpGanado = base
         potencia = 1
-        while residuo > 0:
-            ganancia = round(base/(2**potencia))
-            if ganancia <= 0:
-                break
+        while residuo > base:
+            ganancia = base/(2**potencia)
             xpGanado += ganancia
             potencia += 1
             residuo -= base
+        xpGanado += residuo/(2**potencia)
     
     usuarios_info.update_one(criterio,
-                            {"$inc":{"estadisticas.xp":xpGanado}})
+                            {"$inc":{"estadisticas.xp":round(xpGanado)}})
     
     usuarios_info.update_one(criterio,
                             {"$inc":{"estadisticas.mensajes":1}})
