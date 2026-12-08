@@ -150,8 +150,8 @@ async def niveles(message: discord.Message):
 
         #Aqui se actualiza el dicionario de terminos
         terminos = {
-            "nombre": "Joa",
-            "nivel": 25,
+            "nombre": nombre,
+            "nivel": nivel,
             "comida": choice(["limon :lemon:","galleta :cookie:","naranja :tangerine:","uva :grapes:","brocoli :broccoli:"]),
             "alago": choice(["bonito", "genial","asombroso","lindo","habilidoso", "God","chad","piola"]),
             "insulto": choice(["tontuelo","cabezon","despistado", "huidor de la inteligencia","pan tostado","enemigo de Israel"]),
