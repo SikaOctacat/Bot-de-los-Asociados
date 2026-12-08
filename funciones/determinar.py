@@ -1,5 +1,5 @@
 from funciones import *
-from random import shuffle, random
+from random import shuffle, random,choice
 
 def crearDict(lista,iteraciones):
     diccionario = {}
@@ -10,48 +10,48 @@ def crearDict(lista,iteraciones):
 
 mensajesSubidaNivel = [
 [
-    "Ya eres nivel **{}**, ¡Aunque tu historia apenas comienza, estoy seguro de que podrás ser de los mejores si te lo propones!",
+    "Ya eres nivel **{nivel}** {nombre}, ¡Aunque tu historia apenas comienza, estoy seguro de que podrás ser de los mejores si te lo propones! {apoyo}",
 
-    "Aunque no parecerá mucho, porcentualmente ¡Llegar al nivel **{}** es realmente significativo!",
+    "Aunque no parecerá mucho, porcentualmente ¡Llegar al nivel **{nivel}** es realmente {alago}!",
 
-    "Aquí, posándote sobre el nivel **{}**, el mundo se te abre ante infinitas posibilidades, ¡Sigue así!",
+    "Aquí, posándote sobre el nivel **{nivel}**, el mundo se te abre ante infinitas posibilidades, {apoyo}",
 
-    "Solo se llega nivel **{}** una vez ¿No? ¡Así que pasalo bien!",
+    "Solo se llega nivel **{nivel}** una vez ¿No? así que {apoyo}",
 
-    "Aunque apenas eres nivel **{}**, cuando seas grande, no te olvides nunca de tus origenes"
+    "Aunque apenas eres nivel **{nivel}** {nombre}, cuando seas grande, no te olvides nunca de tus origenes"
 ],
 [
-    "Una vez oí que la gente de nivel **{}** era medio quisquillosa, me pregunto si serás la excepción...",
+    "Una vez oí que la gente de nivel **{nivel}** tienen de algo de {incognita}, me pregunto si serás la excepción...",
 
-    "Míralo nomás, ahí avanzando por el nivel **{}**, se le nota la constancia",
+    "Míra nomás a {nombre}, ahí avanzando por el nivel **{nivel}**, ¡Que {alago}!",
 
-    "Ah, has subido a nivel **{}**, perdón, casi no me doy cuenta. Por la molestia te doy de regalo una galleta :cookie:",
+    "Ah, has subido a nivel **{nivel}**, perdón {nombre}, casi no me doy cuenta. Por la molestia te doy de regalo una {comida}",
 
-    "Como cuando estas re chill pero de la nada te llega una notificación avisandote de que ya eres nivel **{}**",
+    "Como cuando estas todo {alago} pero de la nada te llega una notificación avisandote de que ya eres nivel **{nivel}**",
 
-    "When haces tu momos en el canal de niveles: ¡El futuro es hoy oiste viejo! jejeje But terminas subiendo a nivel **{}**: ¡OHH mi lente de contacto! fjdbigihfdbgifbd"
+    "When haces tu momos en el canal de niveles: ¡El futuro es hoy oiste viejo! jejeje But terminas subiendo a nivel **{nivel}**: ¡OHH mi lente de contacto! fjdbigihfdbgifbd"
 ],
 [
-    "¡AH!, qué susto, me tomaste desprevenido :eyes: ¿Uh? ¿Ya eres nivel **{}**? Sí, sí, qué bonito, sigue caminando, ¡Tú no viste nada!",
+    "¡AH!, qué susto, me tomaste desprevenido {nombre} :eyes: ¿Uh? ¿Ya eres nivel **{nivel}**? Sí, sí, qué {alago}, sigue caminando, ¡Tú no viste nada!",
 
-    "Mi parte favorita de llegar al nivel **{}** es que me recuerda a un 13 de octubre de 2016 a las 10:23 de la noche cuando Laura la cortesana me cambió por un... Ah, disculpa, casi me proyecto :projector: :projector: :projector: :projector:",
+    "Mi parte favorita de llegar al nivel **{nivel}** es que me recuerda a un {fecha} cuando {nombreFem} la cortesana me cambió por un... Ah, disculpa, casi me proyecto :projector: :projector: :projector: :projector:",
 
-    "El nivel **{}**, el nivel más piola de todos",
+    "El nivel **{nivel}**, el nivel más {alago} de todos",
 
-    "Dicen que no puedes reducir a las personas a estadísticas, pero si tuviera que elegir, diria que eres nivel **{}**",
+    "Dicen que no puedes reducir a las personas a estadísticas, pero si tuviera que elegir, diria que eres nivel **{nivel}**",
 
-    "Si lees esto, y eres nivel **{}** y hueles a limon"
+    "Si lees esto, y eres nivel **{nivel}** y hueles a {comida}"
 ],
 [
-    "Amigo, ya basta, con ser nivel **{}** ya es suficiente, ve a tocar pasto",
+    "{nombre}, ya basta, con ser nivel **{nivel}** ya es suficiente, ve a tocar pasto, {insulto}",
 
-    "¿Quieres subir nivel en la vida? Consigue un empleo, ese **{}** en tu nivel no te dará para tragar",
+    "¿Quieres subir nivel en la vida? Consigue un empleo, ese **{nivel}** en tu nivel no te dará para tragar, {insulto}",
 
-    "Ahí tenemos a homo nivelus, quien ahora festeja llegar al nivel **{}** sin razón lógica, sin duda, un enigma indecifrable",
+    "Ahí tenemos a homo nivelus, quien ahora festeja llegar al nivel **{nivel}** sin razón lógica, sin duda algo {incognita}",
 
-    "Si lees esto, no solo significa que llegaste a nivel **{}**, significa que no estas muy lejos de ser el top 1 si no lo eres ya",
+    "Si lees esto, no solo significa que llegaste a nivel **{nivel}** y que eres un {insulto}, significa que no estas muy lejos de ser el top 1 si no lo eres ya",
 
-    "Laura, si lees esto, por favor regresa, te extraño, de que te sirve ser nivel **{}** si ya no estas conmigo... AHHHHHHHHH chat equivocado"
+    "{nombreFem}, si lees esto, por favor regresa, te extraño, de que te sirve ser nivel **{nivel}** si ya no estas conmigo... AHHHHHHHHH chat equivocado"
 
 ]
 ]
@@ -147,12 +147,27 @@ async def niveles(message: discord.Message):
         top1 = usuarios_info.find_one(filtro,sort=[("estadisticas.xp", -1)])["estadisticas"]["nivel"]
 
         mensajeNum = (nivel/top1)*100
+
+        #Aqui se actualiza el dicionario de terminos
+        terminos = {
+            "nombre": "Joa",
+            "nivel": 25,
+            "comida": choice(["limon :lemon:","galleta :cookie:","naranja :tangerine:","uva :grapes:","brocoli :broccoli:"]),
+            "alago": choice(["bonito", "genial","asombroso","lindo","habilidoso", "God","chad","piola"]),
+            "insulto": choice(["tontuelo","cabezon","despistado", "huidor de la inteligencia","pan tostado","enemigo de Israel"]),
+            "nombreFem": choice(["Laura","Maria","Victoria","Isabel","Veronica","Michelle","Agnes","Lisbeth"]),
+            "nombreMasc": choice(["Carlos", "Mateo", "Gabriel", "Andrés", "Samuel", "Daniel", "David", "Lucas"]),
+            "fechas": choice(["13 de octubre de 2016 a las 10:23 de la noche","24 de septiembre de 2019 a las 3:17 de la madrugada", "7 de enero de 2023 a las 2:00 PM bajo el sol", "18 de mayo a las 11:59 de la noche", "22 de septiembre de 2020 a la hora del atardecer"]),
+            "apoyo": choice(["¡Sigue así!", "¡No te detengas!","¡Lo haces bien!","¡Vas por buen camino!","¡Continua así!", "¡Pasalo bien!"]),
+            "incognita": choice(["quisquilloso", "curioso", "extraño","llamativo","memorable","raro"])
+        }
+
         for rango in diccionarioSubidaNivel.keys():
 
             #Como el nivel nunca puede ser 0, no hay problema con la cota inferior XD
             if mensajeNum > rango-fraccion and mensajeNum <= rango:
                 #Esto toma el elemento aleatorio y lo borra de la lista
-                mensaje = diccionarioSubidaNivel[rango].pop(0).format(nivel)
+                mensaje = diccionarioSubidaNivel[rango].pop(0).format_map(terminos)
 
                 #Si la lista se vacio, la reemplaza por otra
                 if diccionarioSubidaNivel[rango] == []:
