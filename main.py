@@ -9,6 +9,9 @@ from funciones.mostrar import *
 from funciones.determinar import *
 from funciones import consulta
 
+#Librerias del minijuego
+from pokemon_battle_simulator_2.menus.introMenu import *
+
 
 # Quizas me hubiera sido mas utilo haber conocido esta funcion antes, no importa
 #El arroba lo que hace es algo asi como agregarle una funcion ya existente al principo de otra, en en este caso on_ready... Bastante curioso
@@ -101,6 +104,13 @@ async def sync(ctx):
     else:   
         await ctx.send("Quien sos vos? LOL, conseguite una vida pibe, no tienes los permisos")
 
+#Da inicio al minijuego de pokemon
+@bot.command(name="pokemon_battle")
+async def on_comand(ctx:commands.context):
+    await intro(ctx)
+
+
+#Muestra los servidores en lo que esta el bot
 @bot.command(name="servers")
 async def on_comand(ctx):
     servidores = "Lista de sevidores\n"
@@ -108,6 +118,7 @@ async def on_comand(ctx):
         servidores += f"\nNombre: {guild.name}\nID: {guild.id}\n"
     await ctx.reply(servidores)
 
+#Comandos de baneo
 @bot.command(name="ban")
 async def on_comand(ctx, usuario: discord.Member,*,razon: str="No se dio una razon"):
 
