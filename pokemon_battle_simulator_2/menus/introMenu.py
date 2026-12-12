@@ -26,13 +26,25 @@ async def intro(ctx:commands.Context,giveEmbed=False):
 
     #Hace unos calculos para saber que boton mostrar
     async def avanzar(interaction:discord.Interaction):
-        await interaction.response.defer()
         global pagina
-        nonlocal ctx,view
+        nonlocal ctx
         pagina = (pagina + 1)%len(textos)
         embed = await intro(ctx,giveEmbed=True)
 
+        #Declara el view nuevamente con los botones
+        view = discord.ui.View()
+        boton = discord.ui.Button(
+            label="Siguiente",
+            style= discord.ButtonStyle.green,
+            custom_id="xd"
+        )
+
+        boton.callback = avanzar
+        
+        view.add_item(boton)
+
         await interaction.response.edit_message(embed=embed,view=view)
+        
     boton.callback = avanzar
 
     view.add_item(boton)
