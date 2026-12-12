@@ -14,7 +14,7 @@ textos = [
     "Te amo mamá"
 ]
 
-async def intro(ctx:commands.Context,interaction:discord.Interaction=None):
+async def intro(interaction:discord.Interaction=None,ctx:commands.Context=None):
     global pagina
     if interaction:
         pagina = (pagina+1)%len(textos)
@@ -24,9 +24,11 @@ async def intro(ctx:commands.Context,interaction:discord.Interaction=None):
     view = discord.ui.View()
     boton = discord.ui.Button(
         label="Siguiente",
-        style= discord.ButtonStyle.blurple,
+        style= discord.ButtonStyle.green,
         custom_id="xd"
     )
+
+    boton.callback = intro
 
     view.add_item(boton)
 

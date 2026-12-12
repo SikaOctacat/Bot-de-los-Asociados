@@ -107,7 +107,7 @@ async def sync(ctx):
 #Da inicio al minijuego de pokemon
 @bot.command(name="pokemon_battle")
 async def on_comand(ctx:commands.context):
-    await intro(ctx)
+    await intro(ctx=ctx)
 
 
 #Muestra los servidores en lo que esta el bot
