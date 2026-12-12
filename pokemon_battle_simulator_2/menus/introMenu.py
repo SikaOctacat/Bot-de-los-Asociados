@@ -14,12 +14,8 @@ textos = [
     "Te amo mamá"
 ]
 
-async def intro(interaction:discord.Interaction=None,ctx:commands.Context=None):
-    global pagina
-    if interaction:
-        pagina = (pagina+1)%len(textos)
-
-    embed = discord.Embed(title="Waos",description=textos[pagina])
+async def intro(ctx:commands.Context):
+    embed = discord.Embed(title="Waos",description=textos[pagina],color=0xC800FF)
 
     view = discord.ui.View()
     boton = discord.ui.Button(
@@ -28,7 +24,12 @@ async def intro(interaction:discord.Interaction=None,ctx:commands.Context=None):
         custom_id="xd"
     )
 
-    boton.callback = intro
+    async def avanzar(interaction):
+        global pagina
+        nonlocal ctx
+        pagina = (pagina + 1)%len(textos)
+        await intro(ctx)
+    boton.callback = avanzar
 
     view.add_item(boton)
 
