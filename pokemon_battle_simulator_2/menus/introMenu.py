@@ -3,7 +3,7 @@ from funciones import *
 pagina = 0
 textos = [
     "Hola",
-    "Bienenvenido!",
+    "Bienvenido!",
     "Que",
     "Ayuda",
     "Me quedo sin texto XD",
@@ -14,7 +14,7 @@ textos = [
     "Te amo mamá"
 ]
 
-async def intro(ctx:commands.Context):
+async def intro(ctx:commands.Context,giveEmbed=False):
     embed = discord.Embed(title="Waos",description=textos[pagina],color=0xC800FF)
 
     view = discord.ui.View()
@@ -24,13 +24,20 @@ async def intro(ctx:commands.Context):
         custom_id="xd"
     )
 
-    async def avanzar(interaction):
+    #Hace unos calculos para saber que boton mostrar
+    async def avanzar(interaction:discord.Interaction):
+        await interaction.response.defer()
         global pagina
-        nonlocal ctx
+        nonlocal ctx,view
         pagina = (pagina + 1)%len(textos)
-        await intro(ctx)
+        embed = await intro(ctx,giveEmbed=True)
+
+        await interaction.response.edit_message(embed=embed,view=view)
     boton.callback = avanzar
 
     view.add_item(boton)
+
+    if giveEmbed:
+        return embed
 
     await ctx.send(embed=embed,view=view)
