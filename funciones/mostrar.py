@@ -10,8 +10,16 @@ for texto in ["Anterior","Siguiente"]:
     )
     botones.append(boton)
 
+selectInfo = {
+    "estrellas": {"emoji":"⭐","color":0xFFFF00,"pie":"Solo se suma si los mensajes poseen archivos o links"},
+    "corazones": {"emoji":"❤️","color":0xFF0000},
+    "nivel": {"emoji":"🔝","color":0xC800FF},
+    "descontextualizaciones": {"emoji":"📸","color":0xCCCCCC}
+
+}
+
 async def ranking(ctx=False,select="estrellas",paginaActual=0):
-    global botones
+    global botones,selectInfo
     ventana = 10
 
     selectInfo = {
@@ -243,15 +251,20 @@ async def usuarioInfo(interaction,objetivo=None,giveEmbed=False):
     xp = 0
     estadisticas = "\n"
 
+    extras = ""
     #Aca se procesa las estadisticas
     for elemento in usuario["estadisticas"].items():
         if elemento[0] == "porcentaje":
-            estadisticas += f"* **{elemento[0]}**: _{elemento[1]}%_\n"
+            cargador = crearCargador(elemento[1])
+            estadisticas +=f"{cargador}\n"
+            estadisticas += f"{elemento[1]}%".center(int(len(cargador)*(2/3))+1,"ㅤ")+"\n"
             if nivel > 0: resta = nivelesXP[nivel-1] 
             else: resta = 0
 
             estadisticas += f"{xp-resta}/{nivelesXP[nivel]-resta}xp ({nivelesXP[nivel]-xp}xp restante para subir de nivel)\n"
-            estadisticas +=f"{crearCargador(elemento[1])}\n"
+            
+        elif elemento[0] in ["estrellas","corazones","descontextualizaciones"]:
+            extras += f"* **{elemento[0]}**: _{elemento[1]} {selectInfo[elemento[0]]["emoji"]}_\n"
         else:
             estadisticas += f"* **{elemento[0]}**: _{elemento[1]}_\n"
             match elemento[0]:
@@ -259,6 +272,7 @@ async def usuarioInfo(interaction,objetivo=None,giveEmbed=False):
                     xp = elemento[1]
                 case "nivel":
                     nivel = elemento[1]
+    estadisticas += extras
 
     redes = "\n"
     for elemento in usuario["redes"].items():
