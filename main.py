@@ -261,7 +261,8 @@ async def on_comand(ctx):
     app_commands.Choice(name="Estrellas",value="estrellas"),
     app_commands.Choice(name="Corazones",value="corazones"),
     app_commands.Choice(name="Niveles",value="xp"),
-    app_commands.Choice(name="Descontextualizaciones",value="descontextualizaciones")
+    app_commands.Choice(name="Descontextualizaciones",value="descontextualizaciones"),
+    app_commands.Choice(name="Fuegos",value="fuegos")
 ])
 async def on_comand(interaction: discord.Interaction,categoria: app_commands.Choice[str]):
     await interaction.response.defer()

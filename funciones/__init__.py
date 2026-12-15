@@ -232,13 +232,14 @@ def crearUsuario(
         "discriminador_discord": discriminador,
         "validado": validado,
         "estadisticas": {
-            "estrellas": 0,
             "mensajes": 0,
             "xp": 0,
             "nivel": 0,
             "porcentaje": 0,
+            "estrellas": 0,
             "corazones": 0,
-            "descontextualizaciones": 0
+            "descontextualizaciones": 0,
+            "fuegos": 0
         },
         "num":num
     }

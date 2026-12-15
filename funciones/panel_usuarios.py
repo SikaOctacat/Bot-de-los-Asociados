@@ -1,5 +1,7 @@
+import json
+from datetime import datetime
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, filedialog
 from bson import ObjectId
 from __init__ import usuarios_info
 
@@ -58,14 +60,23 @@ class PanelUsuariosTkinter(tk.Tk):
         )
         btn_nuevo.pack(fill="x", pady=(0, 5))
 
-        # --- BOTÓN GRÁFICA DE NIVELES (AGREGAR ESTO) ---
+        # --- BOTÓN GRÁFICA DE NIVELES ---
         btn_grafica = tk.Button(
             left_panel, text="📊 Ver Gráfica de Niveles", font=("Segoe UI", 10, "bold"),
             bg=self.COLOR_PANEL, fg=self.COLOR_TEXT, activebackground=self.COLOR_ENTRY,
             activeforeground=self.COLOR_TEXT, bd=1, relief="solid", pady=6, cursor="hand2",
             command=self.mostrar_grafica_niveles
         )
-        btn_grafica.pack(fill="x", pady=(0, 10))
+        btn_grafica.pack(fill="x", pady=(0, 5))
+
+        # --- BOTÓN EXPORTAR VERIFICADOS ---
+        btn_exportar = tk.Button(
+            left_panel, text="📤 Exportar Verificados (JSON/TXT)", font=("Segoe UI", 10, "bold"),
+            bg=self.COLOR_PANEL, fg=self.COLOR_BTN_SAVE, activebackground=self.COLOR_ENTRY,
+            activeforeground=self.COLOR_BTN_SAVE, bd=1, relief="solid", pady=6, cursor="hand2",
+            command=self.exportar_usuarios_verificados
+        )
+        btn_exportar.pack(fill="x", pady=(0, 10))
 
         # --- BUSCADOR ---
         search_frame = tk.Frame(left_panel, bg=self.COLOR_PANEL)
@@ -686,6 +697,109 @@ class PanelUsuariosTkinter(tk.Tk):
 
             # Etiqueta del Eje X (Nivel)
             canvas.create_text(x_centro, (canvas_h - margin_y) + 15, text=f"{nivel}", fill=self.COLOR_MUTED, font=("Segoe UI", 9))
+
+    def exportar_usuarios_verificados(self):
+        """Consulta los usuarios con validado=True, los ordena y exporta a .json y .txt."""
+        validados = list(usuarios_info.find({"validado": True}))
+
+        if not validados:
+            messagebox.showwarning("Sin datos", "No hay usuarios verificados para exportar.")
+            return
+
+        # Aplicar el mismo ordenamiento de la interfaz (por 'num' y luego alfabético)
+        def clave_orden_validados(u):
+            num = u.get("num")
+            nombre_sort = (u.get("nombre") or u.get("discriminador_discord") or "").lower()
+            if num is not None and isinstance(num, (int, float)):
+                return (0, num, nombre_sort)
+            return (1, 0, nombre_sort)
+
+        validados.sort(key=clave_orden_validados)
+
+        # Seleccionar carpeta destino
+        carpeta = filedialog.askdirectory(title="Selecciona la carpeta donde guardar los archivos")
+        if not carpeta:
+            return  # El usuario canceló la selección
+
+        fecha_str = datetime.now().strftime("%Y-%m-%d_%H-%M")
+        ruta_json = f"{carpeta}/usuarios_verificados_{fecha_str}.json"
+        ruta_txt = f"{carpeta}/usuarios_verificados_{fecha_str}.txt"
+
+        try:
+            # --- 1. EXPORTAR A JSON ---
+            datos_json = []
+            for u in validados:
+                copia = dict(u)
+                # Convertir ObjectId a string para evitar TypeError en json.dump
+                if "_id" in copia:
+                    copia["_id"] = str(copia["_id"])
+                # Opcional: excluir mensajes_md si es muy pesado y no lo necesitas
+                copia.pop("mensajes_md", None)
+                datos_json.append(copia)
+
+            with open(ruta_json, "w", encoding="utf-8") as f_json:
+                json.dump(datos_json, f_json, ensure_ascii=False, indent=4, default=str)
+
+            # --- 2. EXPORTAR A TXT ORDENADO ---
+            lineas_txt = [
+                "=================================================================",
+                f" REPORTE DE USUARIOS VERIFICADOS ({len(validados)} registros)",
+                f" Fecha de exportación: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}",
+                "=================================================================\n"
+            ]
+
+            for u in validados:
+                num = u.get("num")
+                num_str = f"#{num}" if num is not None else "[Sin número]"
+                nombre = u.get("nombre") or "Sin nombre"
+                discord_tag = u.get("discriminador_discord") or "N/A"
+                primera_ap = u.get("primera_aparicion") or "No registrada"
+                frase = u.get("frase") or "Sin frase"
+                descripcion = u.get("descripcion") or "Sin descripción"
+
+                aliases = ", ".join(u.get("aliases", [])) or "Ninguno"
+                titulos = ", ".join(u.get("titulos", [])) or "Ninguno"
+
+                lineas_txt.append(f"{num_str} | {nombre} (@{discord_tag})")
+                lineas_txt.append("-" * 65)
+                lineas_txt.append(f"  • Primera aparición : {primera_ap}")
+                lineas_txt.append(f"  • Aliases           : {aliases}")
+                lineas_txt.append(f"  • Títulos           : {titulos}")
+                lineas_txt.append(f"  • Frase             : \"{frase}\"")
+                lineas_txt.append(f"  • Descripción       : {descripcion}")
+
+                # Redes sociales
+                redes = u.get("redes", {})
+                if redes and isinstance(redes, dict):
+                    redes_fmt = ", ".join([f"{k}: {v}" for k, v in redes.items()])
+                    lineas_txt.append(f"  • Redes             : {redes_fmt}")
+                else:
+                    lineas_txt.append("  • Redes             : Ninguna")
+
+                # Estadísticas
+                stats = u.get("estadisticas", {})
+                if stats and isinstance(stats, dict):
+                    stats_fmt = (
+                        f"Nivel {stats.get('nivel', 0)} ({stats.get('porcentaje', 0)}%) | "
+                        f"XP: {stats.get('xp', 0)} | Mensajes: {stats.get('mensajes', 0)} | "
+                        f"⭐ {stats.get('estrellas', 0)} | ❤️ {stats.get('corazones', 0)} | "
+                        f"Descont.: {stats.get('descontextualizaciones', 0)}"
+                    )
+                    lineas_txt.append(f"  • Estadísticas      : {stats_fmt}")
+
+                lineas_txt.append("\n")
+
+            with open(ruta_txt, "w", encoding="utf-8") as f_txt:
+                f_txt.write("\n".join(lineas_txt))
+
+            messagebox.showinfo(
+                "Exportación Exitosa",
+                f"Se exportaron {len(validados)} usuarios verificados.\n\n"
+                f"Archivos generados en:\n{carpeta}"
+            )
+
+        except Exception as e:
+            messagebox.showerror("Error al exportar", f"Ocurrió un error al generar los archivos:\n{e}")
 
     def guardar_cambios(self):
         """Guarda las modificaciones o crea un nuevo usuario en MongoDB con validación de 'num'."""

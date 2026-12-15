@@ -14,21 +14,14 @@ selectInfo = {
     "estrellas": {"emoji":"⭐","color":0xFFFF00,"pie":"Solo se suma si los mensajes poseen archivos o links"},
     "corazones": {"emoji":"❤️","color":0xFF0000},
     "nivel": {"emoji":"🔝","color":0xC800FF},
-    "descontextualizaciones": {"emoji":"📸","color":0xCCCCCC}
+    "descontextualizaciones": {"emoji":"📸","color":0xCCCCCC},
+    "fuegos": {"emoji":"🔥","color":0xC76E00}
 
 }
 
 async def ranking(ctx=False,select="estrellas",paginaActual=0):
     global botones,selectInfo
     ventana = 10
-
-    selectInfo = {
-        "estrellas": {"emoji":"⭐","color":0xFFFF00,"pie":"Solo se suma si los mensajes poseen archivos o links"},
-        "corazones": {"emoji":"❤️","color":0xFF0000},
-        "nivel": {"emoji":"🔝","color":0xC800FF},
-        "descontextualizaciones": {"emoji":"📸","color":0xCCCCCC}
-        
-    }
 
     filtro = {"discriminador_discord": {"$nin":["Bot de los Asociados","Bot de Testeo"]}}
     cursor = usuarios_info.find(filtro).sort(f"estadisticas.{select}",-1)
@@ -255,17 +248,37 @@ async def usuarioInfo(interaction,objetivo=None,giveEmbed=False):
     #Aca se procesa las estadisticas
     for elemento in usuario["estadisticas"].items():
         if elemento[0] == "porcentaje":
-            cargador = crearCargador(elemento[1])
+            #Uso el porcentaje como una pausa para calcular variables al vuelo
+            xpPorMensaje = round(xp/mensajes,2)
+            estadisticas += f"* **Velocidad**: {xpPorMensaje}XP/msj\n"
+
+
+            #Esto genera la barra de de porcentaje
+            cargador = crearCargador(elemento[1],largo=18)
+
+            
+            if nivel > 0: 
+                resta = nivelesXP[nivel-1] 
+            else: 
+                resta = 0
+            #Obtiene el avance en relación al xp necesario
+            estadisticas += f"{xp-resta}/{nivelesXP[nivel]-resta}xp".center(len(cargador),"ㅤ")+"\n"
             estadisticas +=f"{cargador}\n"
             estadisticas += f"{elemento[1]}%".center(int(len(cargador)*(2/3))+1,"ㅤ")+"\n"
-            if nivel > 0: resta = nivelesXP[nivel-1] 
-            else: resta = 0
-
-            estadisticas += f"{xp-resta}/{nivelesXP[nivel]-resta}xp ({nivelesXP[nivel]-xp}xp restante para subir de nivel)\n"
             
-        elif elemento[0] in ["estrellas","corazones","descontextualizaciones"]:
+
+            #No solo muestra el xp restante, sino la cantidad
+            xpRestante = nivelesXP[nivel]-xp
+            mensajesRestantes = round(xpRestante/xpPorMensaje)
+
+            estadisticas += f"{xpRestante}XP restante para subir de nivel\n Aproximadamente {mensajesRestantes}~ mensajes\n"
+
+            
+            
+        elif elemento[0] in selectInfo.keys() and not(elemento[0] == "nivel"):
             extras += f"* **{elemento[0].capitalize()}**: _{elemento[1]} {selectInfo[elemento[0]]["emoji"]}_\n"
         else:
+            #Busca casos mas especificos
             match elemento[0]:
                 case "xp":
                     xp = elemento[1]
@@ -273,44 +286,69 @@ async def usuarioInfo(interaction,objetivo=None,giveEmbed=False):
                     continue
                 case "nivel":
                     nivel = elemento[1]
+                case "mensajes":
+                    mensajes = elemento[1]
 
             estadisticas += f"* **{elemento[0].capitalize()}**: _{elemento[1]}_\n"
-    estadisticas += extras
 
     redes = "\n"
     for elemento in usuario["redes"].items():
         redes += f"* **{elemento[0]}**: _{elemento[1]}_\n"
     
-    
 
-    resultado = f'**Primera aparición:** _{usuario["primera_aparicion"]}_\n**Aliases:** _{alias}_\n**Frase:** _{usuario["frase"].replace("'",'"')}_\n**Titulos:** _{titulo}_\n\n{usuario["descripcion"]} \n\n **Estadisticas:** {estadisticas} \n\n**Redes:** {redes}'
-
-    try:
-        resultado += f'\n***Este usuario es amigo del bot***\n *Lo define como:* "{usuario["Nota del Bot"]}"\n'
-    except:
-        pass
-
-    try:
-        resultado += f'\n***El usuario sugirió:***\n "{usuario["sugerencia"]}"'
-    except:
-        pass
+    descripcion = f'**Primera aparición:** _{usuario["primera_aparicion"]}_\n**Aliases:** _{alias}_\n**Frase:** _{usuario["frase"].replace("'",'"')}_\n**Titulos:** _{titulo}_\n\n{usuario["descripcion"]}\n'
 
     if usuario["num"] == None:
         usuario["num"] = ""
 
-    #Obtenemos la fotos dl usuario de tener una
     embed = discord.Embed(
         title= f"#{usuario["num"]} {usuario["nombre"]}",
-        description=resultado,
+        description=descripcion,
         color=color
     )
-
-    #Obtenemos la fotos dl usuario de tener una
+    
+    #Obtenemos la fotos del usuario para agregarla al embed
     if foto != "":
         embed.set_thumbnail(url=foto)
-
+    
     embed.set_footer(text="Esta información es publica y es elegida por la administración.")
 
+    #Creamos cada apartado
+    embed.add_field(
+        name="Estadisticas",
+        value= estadisticas,
+        inline=True
+    )
+    embed.add_field(
+        name="Extras",
+        value= extras,
+        inline=True
+    )
+    embed.add_field(
+        name="Redes",
+        value= f"\n{redes}\n",
+        inline=False
+    )
+
+    try:
+        embed.add_field(
+            name="Este usuario es amigo del bot",
+            value= f'Lo define como: *"{usuario["Nota del Bot"]}"',
+            inline=True
+        )
+    except:
+        pass
+
+    try:
+        embed.add_field(
+            name="Sugerencia del usuario",
+            value= f'*"{usuario["sugerencia"]}"*',
+            inline=True
+        )
+    except:
+        pass
+
+    
     if giveEmbed:
         return embed
 

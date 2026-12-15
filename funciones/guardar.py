@@ -7,7 +7,8 @@ async def gestionarReacciones(payload,poseeArchivo=False,poseeLink=False,suma=1,
         "⭐": ["estrellas",["Sumarte a ti mismo","Sumar sin adjunto","Procesar si suma negativa"]],
         "❌": ["estrellas",["Sumar"]],
         "❤️": ["corazones",["Sumarte a ti mismo"]],
-        "📸": ["descontextualizaciones",["Acomular","Actuar sobre uno mismo"]]
+        "📸": ["descontextualizaciones",["Acomular","Actuar sobre uno mismo"]],
+        "🔥": ["fuegos",["Sumarte a ti mismo"]]
     }
 
     canal = bot.get_channel(payload.channel_id)
