@@ -271,7 +271,7 @@ async def usuarioInfo(interaction,objetivo=None,giveEmbed=False):
             xpRestante = nivelesXP[nivel]-xp
             mensajesRestantes = round(xpRestante/xpPorMensaje)
 
-            estadisticas += f"{xpRestante}XP restante para subir de nivel\n Aproximadamente {mensajesRestantes}~ mensajes\n"
+            mensajeXpRestante = f"{xpRestante}XP restante para subir de nivel, como {mensajesRestantes}~ mensajes\nㅤ"
 
             
             
@@ -296,7 +296,7 @@ async def usuarioInfo(interaction,objetivo=None,giveEmbed=False):
         redes += f"* **{elemento[0]}**: _{elemento[1]}_\n"
     
 
-    descripcion = f'**Primera aparición:** _{usuario["primera_aparicion"]}_\n**Aliases:** _{alias}_\n**Frase:** _{usuario["frase"].replace("'",'"')}_\n**Titulos:** _{titulo}_\n\n{usuario["descripcion"]}\n'
+    descripcion = f'**Primera aparición:** _{usuario["primera_aparicion"]}_\n**Aliases:** _{alias}_\n**Frase:** _{usuario["frase"].replace("'",'"')}_\n**Titulos:** _{titulo}_\n\n{usuario["descripcion"]}\nㅤ'
 
     if usuario["num"] == None:
         usuario["num"] = ""
@@ -324,16 +324,24 @@ async def usuarioInfo(interaction,objetivo=None,giveEmbed=False):
         value= extras,
         inline=True
     )
+
+    #Este es curioso por que esta evitar espacio vacio
+    embed.add_field(
+        name="",
+        value= mensajeXpRestante,
+        inline=False
+    )
+
     embed.add_field(
         name="Redes",
-        value= f"\n{redes}\n",
+        value= f"{redes}",
         inline=False
     )
 
     try:
         embed.add_field(
             name="Este usuario es amigo del bot",
-            value= f'Lo define como: *"{usuario["Nota del Bot"]}"',
+            value= f'Lo define como: *"{usuario["Nota del Bot"]}"*',
             inline=True
         )
     except:
