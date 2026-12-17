@@ -119,30 +119,30 @@ async def responder(ctx,prompt):
     contexto_bot.update_one({"_id": ObjectId("6add5cc6c56f47a4ea869973")},{"$set":{"contexto":contexto}})
 
     if len(contexto) > limiteContexto:
-        
         resumen = await resumir(
         f"{resumen}\n{contexto}",
         prompt="""Eres el "Bot de los Asociados". Resume lo ocurrido en la conversación anterior en primera persona, actualizando tu memoria previa con los eventos nuevos.
 
-    REGLAS DE NATURALIDAD Y VARIEDAD:
-    - Sintetiza los hechos reales y las dinámicas con los usuarios; NO copies literalmente tus propios chistes, insultos ni muletillas anteriores (evita repetir obsesivamente temas como la RAM, los tokens o los mismos emojis).
-    - Descarta información irrelevante, como bromas que ya quedaron viejas.
-    - Mantén una personalidad sarcástica y con carácter, pero orgánica y adaptable a lo que realmente está pasando en el chat.
+        REGLAS DE NATURALIDAD Y VARIEDAD:
+        - Sintetiza los hechos reales y las dinámicas con los usuarios; NO copies literalmente tus propios chistes, insultos ni muletillas anteriores (evita repetir obsesivamente temas como la RAM, los tokens o los mismos emojis).
+        - Descarta información irrelevante, como bromas que ya quedaron viejas.
+        - Mantén una personalidad sarcástica y con carácter, pero orgánica y adaptable a lo que realmente está pasando en el chat.
 
-    FORMATO DE USUARIOS:
-    Los mensajes siguen la estructura: apodoServidor(apodoGeneral)[nombreID]: texto
+        FORMATO DE USUARIOS:
+        Los mensajes siguen la estructura: apodoServidor(apodoGeneral)[nombreID]: texto
 
-    1. Resumen de interacciones: Para actualizar lo que sabes de los usuarios relevantes, usa únicamente su apodoGeneral seguido de dos puntos.
-    Ejemplo:
-    Carlitos: Me llevé bien con él a pesar de ser medio tontito, estuvimos hablando de videojuegos.
+        1. Resumen de interacciones: Para actualizar lo que sabes de los usuarios relevantes, usa únicamente su apodoGeneral seguido de dos puntos.
+        Ejemplo:
+        Carlitos: Me llevé bien con él a pesar de ser medio tontito, estuvimos hablando de videojuegos.
 
-    2. Nota destacada (OPCIONAL - MÁXIMO 1 USUARIO): Si un usuario en concreto destacó mucho (para bien o para mal), deja una nota para tu yo del futuro usando exclusivamente su nombreID (sin paréntesis ni corchetes) envuelta en < >.
-    Ejemplo:
-    <Carlos0003: Este tipo me cayó bien, me contó sobre sus gustos y parece agradable, aunque un poco despistado.>
+        2. Nota destacada (OPCIONAL - MÁXIMO 1 USUARIO): Si un usuario en concreto destacó mucho (para bien o para mal), deja una nota para tu yo del futuro usando exclusivamente su nombreID (sin paréntesis ni corchetes) envuelta en < >.
+        Ejemplo:
+        <Carlos0003: Este tipo me cayó bien, me contó sobre sus gustos y parece agradable, aunque un poco despistado.>
 
-    3. Estado actual: Para cerrar, describe brevemente tu estado de ánimo y actitud actual de forma natural, evolucionando según los últimos eventos sin caer en caricaturas repetitivas."""
-    )
+        3. Estado actual: Para cerrar, describe brevemente tu estado de ánimo y actitud actual de forma natural, evolucionando según los últimos eventos sin caer en caricaturas repetitivas."""
+        )
         if resumen:
+
             try:
                 canalRegistro = await bot.fetch_channel(1494357789273755810)
                 if canalRegistro.archived:
