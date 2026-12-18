@@ -294,9 +294,14 @@ async def usuarioInfo(interaction,objetivo=None,giveEmbed=False):
     redes = "\n"
     for elemento in usuario["redes"].items():
         redes += f"* **{elemento[0]}**: _{elemento[1]}_\n"
-    
 
-    descripcion = f'**Primera aparición:** _{usuario["primera_aparicion"]}_\n**Aliases:** _{alias}_\n**Frase:** _{usuario["frase"].replace("'",'"')}_\n**Titulos:** _{titulo}_\n\n{usuario["descripcion"]}\nㅤ'
+    primeraAparicion = usuario["primera_aparicion"]
+    if primeraAparicion == None:
+        primeraAparicion = "Sin determinar"
+
+    ultimaAparicion = usuario["ultima_aparicion"].strftime("%Y-%m-%d")
+
+    descripcion = f'**Primera aparición:** _{primeraAparicion}_\n**Ultima aparición:** _{ultimaAparicion}_\n\n**Aliases:** _{alias}_\n**Frase:** _{usuario["frase"].replace("'",'"')}_\n**Titulos:** _{titulo}_\n\n{usuario["descripcion"]}\nㅤ'
 
     if usuario["num"] == None:
         usuario["num"] = ""

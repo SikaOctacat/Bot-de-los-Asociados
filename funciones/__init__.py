@@ -16,6 +16,7 @@ import io
 import typing
 from pymongo import MongoClient
 from bson.objectid import ObjectId
+from datetime import datetime,timezone
 
 load_dotenv()
 
@@ -201,7 +202,8 @@ conexiones = {
 def crearUsuario(
     discriminador,
     nombre=False,
-    primera_aparicion="Sin determinar",
+    primera_aparicion=None,
+    ultima_aparicion= None,
     aliases=[],
     frase="Sin frase definida",
     descripcion="Sin descripción establecida",
@@ -210,6 +212,9 @@ def crearUsuario(
     validado=False,
     num=None,
 ):
+
+    if ultima_aparicion == None:
+        ultima_aparicion = datetime.now(timezone.utc)
     
     if not nombre:
         nombre = discriminador
@@ -224,6 +229,7 @@ def crearUsuario(
     return {
         "nombre": nombre,
         "primera_aparicion": primera_aparicion,
+        "ultima_aparicion":ultima_aparicion,
         "aliases": aliases,
         "frase": frase,
         "descripcion": descripcion,
