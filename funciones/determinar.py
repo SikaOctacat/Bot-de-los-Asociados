@@ -100,8 +100,14 @@ async def niveles(message: discord.Message):
     usuarios_info.update_one(criterio,
                             {"$inc":{"estadisticas.mensajes":1}})
 
+    #Por ahora aprovecha aqui para actualizar la ultima aparicion tambien
+    usuarios_info.update_one(criterio,
+                            {"$set":{"ultima_aparicion":datetime.now(timezone.utc)}})
+
     
     usuario = usuarios_info.find_one(criterio)
+
+    
 
     nivel = usuario["estadisticas"]["nivel"]
     

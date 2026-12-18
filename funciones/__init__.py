@@ -16,7 +16,7 @@ import io
 import typing
 from pymongo import MongoClient
 from bson.objectid import ObjectId
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 
 load_dotenv()
 
@@ -197,6 +197,44 @@ conexiones = {
     "sendero":[canalesClave[2],canalesClave[3]],
     "prueba":[canalesClave[4],canalesClave[5]]
 }
+
+def mensajeTiempoTrancurrido(timestamp:timedelta):
+
+    resultado = "Hace "
+    segundos = timestamp.seconds
+    dias = timestamp.days
+
+    if dias > 0:
+        if dias < 7:
+            lapso = dias
+            resultado += f"{lapso} dia"
+        elif dias < 31:
+            lapso = dias//7
+            resultado += f"{lapso} semana"
+        elif dias < 365:
+            lapso = dias//31
+            resultado += f"{lapso} mes"
+        else:
+            lapso = dias//365
+            resultado += f"{lapso} año"
+    else:
+        if segundos < 60:
+            lapso = segundos
+            resultado += f"poco mas de {lapso} segundo"
+        elif segundos < 3600:
+            lapso = segundos//60
+            resultado += f"{lapso} minuto"
+        else:
+            lapso = segundos//3600
+            resultado += f"{lapso} hora"
+
+    if lapso > 1:
+        if resultado.endswith("s"):
+            resultado += "es"
+        else:
+            resultado += "s"
+
+    return resultado
 
 
 def crearUsuario(

@@ -295,15 +295,23 @@ async def usuarioInfo(interaction,objetivo=None,giveEmbed=False):
     for elemento in usuario["redes"].items():
         redes += f"* **{elemento[0]}**: _{elemento[1]}_\n"
 
+    momentoActual = datetime.now(timezone.utc)
     primeraAparicion = usuario["primera_aparicion"]
     if primeraAparicion == None:
         primeraAparicion = "Sin determinar"
+        deltaPrimeraAparicion = "Desconocido"
     else:
+        primeraAparicion = primeraAparicion.replace(tzinfo=timezone.utc)
+        deltaPrimeraAparicion = mensajeTiempoTrancurrido(momentoActual-primeraAparicion)
         primeraAparicion = primeraAparicion.strftime("%Y-%m-%d")
 
-    ultimaAparicion = usuario["ultima_aparicion"].strftime("%Y-%m-%d")
+    ultimaAparicion = usuario["ultima_aparicion"].replace(tzinfo=timezone.utc)
 
-    descripcion = f'**Primera aparición:** _{primeraAparicion}_\n**Ultima aparición:** _{ultimaAparicion}_\n\n**Aliases:** _{alias}_\n**Frase:** _{usuario["frase"].replace("'",'"')}_\n**Titulos:** _{titulo}_\n\n{usuario["descripcion"]}\nㅤ'
+    deltaUltimaAparicion = mensajeTiempoTrancurrido(momentoActual-ultimaAparicion)
+
+    ultimaAparicion = ultimaAparicion.strftime("%Y-%m-%d")
+
+    descripcion = f'**Primera aparición:** _{primeraAparicion}_ ({deltaPrimeraAparicion})\n**Ultima aparición:** _{ultimaAparicion}_ ({deltaUltimaAparicion})\n\n**Aliases:** _{alias}_\n**Frase:** _{usuario["frase"].replace("'",'"')}_\n**Titulos:** _{titulo}_\n\n{usuario["descripcion"]}\nㅤ'
 
     if usuario["num"] == None:
         usuario["num"] = ""
