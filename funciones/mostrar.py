@@ -298,6 +298,8 @@ async def usuarioInfo(interaction,objetivo=None,giveEmbed=False):
     primeraAparicion = usuario["primera_aparicion"]
     if primeraAparicion == None:
         primeraAparicion = "Sin determinar"
+    else:
+        primeraAparicion = primeraAparicion.strftime("%Y-%m-%d")
 
     ultimaAparicion = usuario["ultima_aparicion"].strftime("%Y-%m-%d")
 
